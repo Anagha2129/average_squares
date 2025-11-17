@@ -67,34 +67,46 @@ def convert_numbers(list_of_strings):
                 continue
     return all_numbers
 
+def read_numbers_from_file(path):
+    """Read one number per line from a text file and return a list of floats."""
+    numbers = []
+    with open(path, "r") as f:
+        for line in f:
+            line = line.strip()
+            if line:  # skip empty lines
+                numbers.append(float(line))
+    return numbers
 
 if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Compute the weighted average of squares of given numbers."
+        description="Compute the weighted average of squares of numbers read from files."
     )
 
-    # Positional argument: numbers (required)
+    # Positional argument: file with numbers
     parser.add_argument(
-        "numbers",
-        nargs="+",
-        type=float,
-        help="Numbers to square and average."
+        "numbers_file",
+        help="Path to a text file containing one number per line."
     )
 
-    # Optional argument: weights
+    # Optional argument: file with weights
     parser.add_argument(
         "--weights",
-        nargs="+",
-        type=float,
-        help="Optional weights (must have same length as numbers)."
+        dest="weights_file",
+        help="Path to a text file containing one weight per line (optional)."
     )
 
     args = parser.parse_args()
 
-    numbers = args.numbers
-    weights = args.weights  # can be None if not provided
+    # Read numbers from file
+    numbers = read_numbers_from_file(args.numbers_file)
+
+    # Read weights from file if provided, otherwise keep None
+    if args.weights_file is not None:
+        weights = read_numbers_from_file(args.weights_file)
+    else:
+        weights = None
 
     result = average_of_squares(numbers, weights)
     print(result)
